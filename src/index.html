@@ -6,12 +6,23 @@
   <title>SZIG Feszt 2027, augusztus 13. és 14., Sajószentkirály</title>
   <meta name="description" content="SZIG Feszt, a Szentkirályi Ifjúsági Gasztrofesztivál: 2027. augusztus 13. és 14., Sajószentkirály (Kráľ). Koncertek, gasztronómia, közösség. Jegyek, fellépők, információk.">
   <meta name="theme-color" content="#120a0e">
+  <link rel="canonical" href="https://szigfeszt.sk/">
   <script src="assets/js/theme.js"></script>
 
+  <!-- Google Analytics 4 — confirmed ID G-E6EBDSE7R5 (no GTM container). -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E6EBDSE7R5"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-E6EBDSE7R5');
+  </script>
+
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://szigfeszt.sk/">
   <meta property="og:title" content="SZIG Feszt 2027, augusztus 13. és 14.">
   <meta property="og:description" content="Szentkirályi Ifjúsági Gasztrofesztivál, Sajószentkirály (Kráľ). Jegyek már kaphatók!">
-  <meta property="og:image" content="assets/img/og-image.jpg">
+  <meta property="og:image" content="https://szigfeszt.sk/assets/img/og-image.jpg">
   <meta property="og:locale" content="hu_HU">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -262,8 +273,8 @@
     </section>
 
     <!-- ============ JEGYEK ============ -->
-    <!-- TAGGIN: ticket section. The "Megveszem" buttons (class js-ticket-link) get their link from
-         CONFIG.TICKET_URL in assets/js/main.js. An embedded widget can also go inside this section. -->
+    <!-- TAGGIN: ticket section. "Megveszem" buttons (class js-ticket-link) use CONFIG.TICKET_URL
+         in assets/js/main.js — prod jegyek.szigfeszt.sk, staging jegyek-staging.szigfeszt.sk. -->
     <section class="section tickets" id="jegyek">
       <svg class="deco deco--band deco--tickets-band" aria-hidden="true" focusable="false"><use href="#sym-band"/></svg>
       <svg class="deco deco--side deco--tickets-side" aria-hidden="true" focusable="false"><use href="#sym-side"/></svg>
