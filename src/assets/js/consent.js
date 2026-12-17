@@ -1,19 +1,20 @@
 /* =========================================================
    SZIG Feszt — cookie consent (SK / GDPR)
    Adapted from TagginCookieConsent for this static site.
-   GA4 G-E6EBDSE7R5 loads only after analytics consent.
+   GA4 loads only when site-config provides gaId (production) AND analytics consent.
+   Staging config omits gaId — no gtag / GA / GTM.
    ========================================================= */
 (function () {
   "use strict";
 
   const SITE = window.SZIG_SITE || {};
-  const GA_ID = SITE.gaId || "G-E6EBDSE7R5";
+  // Only production site-config sets gaId. Never fall back to a hardcoded ID.
+  const GA_ID = typeof SITE.gaId === "string" ? SITE.gaId.trim() : "";
+  const ANALYTICS_AVAILABLE = GA_ID.length > 0;
   const SITE_ID = "szigfeszt-website";
   const VERSION = 1;
   const RETENTION_DAYS = 180;
   const STORAGE_KEY = "taggin_cookie_consent_v1:" + SITE_ID;
-  const PRIVACY_URL = SITE.privacyUrl || "/privacy-policy/";
-  const COOKIES_URL = SITE.cookiesUrl || "/cookies/";
 
   const COPY = {
     sk: {
@@ -139,6 +140,7 @@
   }
 
   function loadGa4(gaId) {
+    if (!gaId || !ANALYTICS_AVAILABLE) return;
     if (window.__szigGaLoaded || document.getElementById("szig-ga4")) return;
     window.__szigGaLoaded = true;
     ensureGtagStub();
@@ -205,9 +207,15 @@
   };
 
   function applyRuntime(categories) {
-    updateConsentMode(categories);
-    if (!categories.analytics) clearAnalyticsCookies();
-    if (categories.analytics) loadGa4(GA_ID);
+    var analyticsOn = ANALYTICS_AVAILABLE && !!categories.analytics;
+    updateConsentMode({
+      necessary: true,
+      analytics: analyticsOn,
+      marketing: false,
+      functional: false
+    });
+    if (!analyticsOn) clearAnalyticsCookies();
+    if (analyticsOn) loadGa4(GA_ID);
   }
 
   function persist(categories) {
@@ -216,7 +224,7 @@
       timestamp: new Date().toISOString(),
       categories: {
         necessary: true,
-        analytics: !!categories.analytics,
+        analytics: ANALYTICS_AVAILABLE && !!categories.analytics,
         marketing: false,
         functional: false
       },
@@ -233,7 +241,7 @@
   }
 
   function acceptAll() {
-    persist({ analytics: true, marketing: false, functional: false });
+    persist({ analytics: ANALYTICS_AVAILABLE, marketing: false, functional: false });
   }
 
   function rejectAll() {
@@ -265,7 +273,15 @@
   }
 
   function t() {
-    return COPY[state.locale] || COPY.hu;
+    var copy = Object.assign({}, COPY[state.locale] || COPY.hu);
+    if (!ANALYTICS_AVAILABLE) {
+      copy.body = {
+        sk: "Používame len nevyhnutné súbory cookie na fungovanie tohto staging webu. Analytiku (Google Analytics) tu nespúšťame.",
+        hu: "Ezen a staging oldalon csak a működéshez szükséges cookie-kat használjuk. Analitikát (Google Analytics) itt nem indítunk.",
+        en: "This staging site uses necessary cookies only. Analytics (Google Analytics) is not loaded here."
+      }[state.locale] || copy.body;
+    }
+    return copy;
   }
 
   function el(tag, attrs, children) {
@@ -335,16 +351,18 @@
     body.appendChild(document.createTextNode(copy.body + " "));
     body.appendChild(
       el("a", {
-        href: PRIVACY_URL,
+        href: "#legal-privacy",
         className: "szig-consent-policy",
+        "data-legal-open": "privacy",
         text: copy.policyLink
       })
     );
     body.appendChild(document.createTextNode(" · "));
     body.appendChild(
       el("a", {
-        href: COOKIES_URL,
+        href: "#legal-cookies",
         className: "szig-consent-policy",
+        "data-legal-open": "cookies",
         text: copy.cookiesLink
       })
     );
@@ -361,16 +379,18 @@
         disabled: true
       }));
 
-      cats.appendChild(categoryRow({
-        id: "analytics",
-        title: copy.analytics,
-        help: copy.analyticsHelp,
-        checked: !!state.draft.analytics,
-        disabled: false,
-        onChange: function (v) {
-          state.draft.analytics = v;
-        }
-      }));
+      if (ANALYTICS_AVAILABLE) {
+        cats.appendChild(categoryRow({
+          id: "analytics",
+          title: copy.analytics,
+          help: copy.analyticsHelp,
+          checked: !!state.draft.analytics,
+          disabled: false,
+          onChange: function (v) {
+            state.draft.analytics = v;
+          }
+        }));
+      }
 
       card.appendChild(cats);
     }

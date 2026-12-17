@@ -32,7 +32,7 @@ Open `src/index.html` locally, or serve `src/` with any static server.
 | Production URL | `https://szigfeszt.sk` |
 | Staging URL | `https://website-staging.szigfeszt.sk` |
 
-On `main`, the build copies production `site-config.js` (ticket → `jegyek.szigfeszt.sk`). On the `staging` branch it copies staging config. Runtime code never branches on hostname, so production JS does not contain staging host strings.
+On `main`, the build copies production `site-config.js` (ticket → `jegyek.szigfeszt.sk`, includes `gaId`). On the `staging` branch it copies staging config (**no `gaId`** — GA/GTM are not loaded). Runtime code never branches on hostname, so production JS does not contain staging host strings.
 
 ## Tracking & cookie consent
 
@@ -44,7 +44,7 @@ Consent Mode v2 defaults are set in `<head>` (all non-essential denied). The ban
 
 - One-page site (HU default; SK/EN via `assets/js/i18n.js`)
 - Ticket section `#jegyek` — buy buttons use `CONFIG.TICKET_URL` from `site-config.js`
-- Legal pages: `/privacy-policy/`, `/terms-of-service/`, `/cookies/` (HU/SK/EN; based on jegy shop text + SK/EU extensions)
+- Legal content: privacy / terms / cookies as design-matched modals on the home page (HU/SK/EN; footer + consent open them)
 - Theme + language switcher, video hero, gallery
 
 Fonts (Unbounded, Manrope) load from Google Fonts.

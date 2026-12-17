@@ -27,4 +27,6 @@
 - Vanilla banner: `src/assets/js/consent.js` + `src/assets/css/consent.css` (adapted from Project `docs/TagginCookieConsent.tsx`).
 - Do **not** inject GA/gtag in `index.html` except Consent Mode defaults; load GA4 only from `consent.js` after analytics grant.
 - Storage key: `taggin_cookie_consent_v1:szigfeszt-website`
-- Privacy / ticket URLs come from build-time `site-config.js`.
+- Ticket / site URLs come from build-time `site-config.js`.
+- Legal texts are **modals** on `index.html` (`data-legal-open` / `legal-modals.js`) — not separate routes.
+- **Analytics:** `gaId` only in `config/production/site-config.js`. Staging config omits it; `consent.js` never loads gtag/GA/GTM without `gaId`.
