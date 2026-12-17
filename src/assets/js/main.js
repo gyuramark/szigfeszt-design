@@ -2,34 +2,20 @@
    SZIG Feszt 2027 – interakciók
    ========================================================= */
 
-/* ---------- Környezet (Cloudflare Pages) ---------- */
-function isStagingHost(hostname) {
-  return (
-    hostname === "website-staging.szigfeszt.sk" ||
-    hostname.endsWith(".pages.dev") ||
-    hostname === "localhost" ||
-    hostname === "127.0.0.1"
-  );
-}
-
-const STAGING =
-  typeof location !== "undefined" && isStagingHost(location.hostname);
+/* ---------- Site URLs from build-time site-config.js ---------- */
+const SITE = window.SZIG_SITE || {
+  siteUrl: "https://szigfeszt.sk",
+  ticketUrl: "https://jegyek.szigfeszt.sk"
+};
 
 /* ---------- BEÁLLÍTÁSOK – ezeket nyugodtan módosíthatod ---------- */
 const CONFIG = {
   // A fesztivál kezdete (a visszaszámláló ide számol). +02:00 = nyári idő (CEST)
   EVENT_START: "2027-08-13T00:00:00+02:00",
 
-  // Publikus website URL (prod vs staging).
-  SITE_URL: STAGING
-    ? "https://website-staging.szigfeszt.sk"
-    : "https://szigfeszt.sk",
-
-  // Ide visznek a "Megveszem" gombok.
-  // Prod → jegyek.szigfeszt.sk ; staging / local / Pages preview → jegyek-staging.szigfeszt.sk
-  TICKET_URL: STAGING
-    ? "https://jegyek-staging.szigfeszt.sk"
-    : "https://jegyek.szigfeszt.sk",
+  // Publikus website / ticket URLs — set at Pages build (see config/ + scripts/pages-build.sh).
+  SITE_URL: SITE.siteUrl,
+  TICKET_URL: SITE.ticketUrl,
 
   // Karácsonyi early bird ár euróban (pl. 19). Ha null, az "Akciós ár" felirat látszik.
   EARLY_BIRD_PRICE: null,

@@ -1,20 +1,23 @@
 # SZIG Feszt 2027 website
 
-Public marketing site for **szigfeszt.sk**, deployed on **Cloudflare Pages**. Ticket shop links point at the taggin.io shops on `jegyek*.szigfeszt.sk`.
+Public marketing site for **szigfeszt.sk**, deployed on **Cloudflare Pages**. Ticket shop links are set at **build time** (not by reading the browser hostname).
 
 ## Layout
 
 ```
-src/                      Cloudflare Pages publish root (public only)
+src/                         Cloudflare Pages publish root (public only)
   index.html
-  assets/                 css, js, img, video
-  _headers                generated at build from headers/{env}/
+  assets/                    css, js, img, video
+  _headers                   generated at build from headers/{env}/
+config/
+  production/site-config.js  prod URLs only (also default in src/)
+  staging/site-config.js     staging URLs — copied only on staging builds
 headers/
-  production/_headers     prod security headers
-  staging/_headers        staging + X-Robots-Tag: noindex
-scripts/select-headers.sh Pages build helper
-.cursor/rules/            AI: do not put non-public material in src/
-AGENTS.md                 env + Pages operator notes
+  production/_headers
+  staging/_headers           + X-Robots-Tag: noindex
+scripts/pages-build.sh       Pages build helper
+.cursor/rules/               AI: do not put non-public material in src/
+AGENTS.md                    env + Pages operator notes
 ```
 
 Open `src/index.html` locally, or serve `src/` with any static server.
@@ -23,25 +26,25 @@ Open `src/index.html` locally, or serve `src/` with any static server.
 
 | Setting | Value |
 | --- | --- |
-| Build command | `bash scripts/select-headers.sh` |
+| Build command | `bash scripts/pages-build.sh` |
 | Build output directory | `src` |
 | Production branch | `main` |
 | Production URL | `https://szigfeszt.sk` |
 | Staging URL | `https://website-staging.szigfeszt.sk` |
 
-Ticket links (hostname-detected in `src/assets/js/main.js`):
+On `main`, the build copies production `site-config.js` (ticket → `jegyek.szigfeszt.sk`). On the `staging` branch it copies staging config. Runtime code never branches on hostname, so production JS does not contain staging host strings.
 
-- Prod → `https://jegyek.szigfeszt.sk`
-- Staging / `*.pages.dev` / localhost → `https://jegyek-staging.szigfeszt.sk`
-
-## Tracking
+## Tracking & cookie consent
 
 GA4 **`G-E6EBDSE7R5`** (confirmed). No separate GTM container.
+
+Consent Mode v2 defaults are set in `<head>` (all non-essential denied). The banner in `src/assets/js/consent.js` + `src/assets/css/consent.css` loads gtag only after analytics consent. Reject is as easy as Accept (SK / GDPR). Locale follows the site HU/SK/EN switcher.
 
 ## What's inside `src/`
 
 - One-page site (HU default; SK/EN via `assets/js/i18n.js`)
-- Ticket section `#jegyek` — buy buttons use `CONFIG.TICKET_URL`
+- Ticket section `#jegyek` — buy buttons use `CONFIG.TICKET_URL` from `site-config.js`
+- Legal pages: `/privacy-policy/`, `/terms-of-service/`, `/cookies/` (HU/SK/EN; based on jegy shop text + SK/EU extensions)
 - Theme + language switcher, video hero, gallery
 
 Fonts (Unbounded, Manrope) load from Google Fonts.

@@ -9,13 +9,28 @@
   <link rel="canonical" href="https://szigfeszt.sk/">
   <script src="assets/js/theme.js"></script>
 
-  <!-- Google Analytics 4 — confirmed ID G-E6EBDSE7R5 (no GTM container). -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E6EBDSE7R5"></script>
+  <!-- Consent Mode v2 defaults BEFORE any tags. GA4 G-E6EBDSE7R5 loads only after consent (consent.js). -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-E6EBDSE7R5');
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      functionality_storage: 'denied',
+      personalization_storage: 'denied',
+      security_storage: 'granted',
+      wait_for_update: 500
+    });
+    gtag('consent', 'default', {
+      region: ['SK', 'HU', 'AT', 'CZ', 'PL', 'DE'],
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
   </script>
 
   <meta property="og:type" content="website">
@@ -274,7 +289,7 @@
 
     <!-- ============ JEGYEK ============ -->
     <!-- TAGGIN: ticket section. "Megveszem" buttons (class js-ticket-link) use CONFIG.TICKET_URL
-         in assets/js/main.js — prod jegyek.szigfeszt.sk, staging jegyek-staging.szigfeszt.sk. -->
+         from build-time assets/js/site-config.js (via main.js). -->
     <section class="section tickets" id="jegyek">
       <svg class="deco deco--band deco--tickets-band" aria-hidden="true" focusable="false"><use href="#sym-band"/></svg>
       <svg class="deco deco--side deco--tickets-side" aria-hidden="true" focusable="false"><use href="#sym-side"/></svg>
@@ -526,12 +541,22 @@
         <a href="#galeria" data-i18n="nav.gallery">Galéria</a>
         <a href="#kapcsolat" data-i18n="nav.contact">Kapcsolat</a>
       </nav>
+      <nav class="footer-links footer-legal" aria-label="Jogi">
+        <a href="/privacy-policy/" data-i18n="footer.privacy">Adatvédelem</a>
+        <a href="/terms-of-service/" data-i18n="footer.terms">ÁSZF</a>
+        <a href="/cookies/" data-i18n="footer.cookiePage">Cookie-k</a>
+      </nav>
     </div>
     <div class="container footer-bottom">
       <p>© <span id="year">2026</span> SZIG Feszt. <span data-i18n="footer.rights">Minden jog fenntartva.</span></p>
-      <a href="#hero" class="to-top" data-i18n="footer.top">Vissza a tetejére</a>
+      <div class="footer-bottom-actions">
+        <button type="button" class="footer-consent" data-consent-open data-i18n="footer.cookies">Cookie-beállítások</button>
+        <a href="#hero" class="to-top" data-i18n="footer.top">Vissza a tetejére</a>
+      </div>
     </div>
   </footer>
+
+  <div id="szig-consent-root"></div>
 
   <!-- Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Képnézegető" hidden>
@@ -550,7 +575,9 @@
     </button>
   </div>
 
+  <script src="assets/js/site-config.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/consent.js"></script>
 </body>
 </html>
